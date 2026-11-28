@@ -1,20 +1,47 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LabWork1.Entities
 {
     public class Deal
     {
-        public int Id { get; private set; }
-        public int ClientId { get; private set; }
-        public int ApartmentId { get; private set; }
-        public DateTime DealDate { get; private set; }
-        public decimal TotalAmount { get; private set; }
+        [Key]
+        public int Id { get; internal set; }
 
-        public static Deal CreateOperation(int id, int clientId, int apartmentId, decimal totalAmount)
+        [Required]
+        public int ClientId { get; internal set; }
+
+        [Required]
+        public int ApartmentId { get; internal set; }
+
+        [Required]
+        public DateTime DealDate { get; internal set; }
+
+        [Required]
+        [Column(TypeName = "numeric(18,2)")]
+        public decimal TotalAmount { get; internal set; }
+
+        [Required]
+        [ForeignKey(nameof(ClientId))]
+        public Client Client { get; set; } = null!;
+
+        [Required]
+        [ForeignKey(nameof(ApartmentId))]
+        public Apartment Apartment { get; set; } = null!;
+
+        public ICollection<ProvidedService> ProvidedServices { get; set; }
+            = new List<ProvidedService>();
+
+        public Deal()
+        {
+        }
+
+        public static Deal CreateOperation(
+            int id,
+            int clientId,
+            int apartmentId,
+            decimal totalAmount)
         {
             return new Deal
             {
@@ -22,7 +49,7 @@ namespace LabWork1.Entities
                 ClientId = clientId,
                 ApartmentId = apartmentId,
                 TotalAmount = totalAmount,
-                DealDate = DateTime.Now
+                DealDate = DateTime.UtcNow
             };
         }
     }

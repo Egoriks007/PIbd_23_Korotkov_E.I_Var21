@@ -44,16 +44,51 @@ namespace LabWork1.Forms
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(textBoxName.Text)) throw new Exception("Имеются незаполненные поля");
+                string name = textBoxName.Text.Trim();
 
-                var service = Service.CreateEntity(_serviceId ?? 0, textBoxName.Text, numericUpDownCost.Value);
+                if (name == "")
+                {
+                    MessageBox.Show(
+                        "Введите название услуги",
+                        "Проверка данных",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
 
-                if (_serviceId.HasValue) _serviceRepository.UpdateService(service);
-                else _serviceRepository.CreateService(service);
+                decimal cost = numericUpDownCost.Value;
+
+                var service = Service.CreateEntity(
+                    _serviceId ?? 0,
+                    name,
+                    cost);
+
+                if (_serviceId.HasValue)
+                {
+                    _serviceRepository.UpdateService(service);
+                }
+                else
+                {
+                    _serviceRepository.CreateService(service);
+                }
 
                 Close();
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Ошибка при сохранении", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            catch (Exception ex)
+            {
+                Exception error = ex;
+
+                while (error.InnerException != null)
+                {
+                    error = error.InnerException;
+                }
+
+                MessageBox.Show(
+                    error.Message,
+                    "Ошибка при сохранении",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
         private void ButtonCancel_Click(object sender, EventArgs e) => Close();

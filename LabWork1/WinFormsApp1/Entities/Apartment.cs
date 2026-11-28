@@ -1,21 +1,42 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using LabWork1.Entities.Enums;
 
 namespace LabWork1.Entities
 {
     public class Apartment
     {
-        public int Id { get; private set; }
-        public string Address { get; private set; } = string.Empty;
-        public double Area { get; private set; }
-        public decimal Price { get; private set; }
-        public RenovationType Renovation { get; private set; }
+        [Key]
+        public int Id { get; internal set; }
 
-        public static Apartment CreateEntity(int id, string address, double area, decimal price, RenovationType renovation)
+        [Required]
+        [Column(TypeName = "text")]
+        public string Address { get; internal set; } = string.Empty;
+
+        [Required]
+        public double Area { get; internal set; }
+
+        [Required]
+        [Column(TypeName = "numeric(18,2)")]
+        public decimal Price { get; internal set; }
+
+        [Required]
+        public RenovationType Renovation { get; internal set; }
+
+        public ICollection<Deal> Deals { get; set; }
+            = new List<Deal>();
+
+        public Apartment()
+        {
+        }
+
+        public static Apartment CreateEntity(
+            int id,
+            string address,
+            double area,
+            decimal price,
+            RenovationType renovation)
         {
             return new Apartment
             {

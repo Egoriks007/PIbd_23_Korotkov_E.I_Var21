@@ -1,20 +1,50 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
+using LabWork1.Data;
 using LabWork1.Entities;
-using LabWork1.Entities.Enums;
-using LabWork1.Repositories;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace LabWork1.Repositories.Implementations
 {
-    internal class ClientRepository : IClientRepository
+    internal class ClientRepository : BaseRepository<Client>, IClientRepository
     {
-        public void CreateClient(Client client) { }
-        public void DeleteClient(int id) { }
-        public Client ReadClientById(int id) => Client.CreateEntity(0, string.Empty, string.Empty, ClientType.None);
-        public IEnumerable<Client> ReadClients() => new List<Client>();
-        public void UpdateClient(Client client) { }
+        public ClientRepository(
+            AppDbContext context,
+            ILogger<ClientRepository> logger)
+            : base(context, logger)
+        {
+        }
+
+        public IEnumerable<Client> ReadClients()
+        {
+            _logger.LogInformation("Получение списка клиентов");
+
+            try
+            {
+                var result = _context.Clients
+                    .Include(c => c.Deals)
+                    .AsNoTracking()
+                    .ToList();
+
+                _logger.LogInformation(
+                    "Получено клиентов: {Count}",
+                    result.Count);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при получении клиентов");
+                throw;
+            }
+        }
+
+        public Client ReadClientById(int id) => ReadById(id)!;
+
+        public void CreateClient(Client client) => Create(client);
+
+        public void UpdateClient(Client client) => Update(client);
+
+        public void DeleteClient(int id) => Delete(id);
     }
 }

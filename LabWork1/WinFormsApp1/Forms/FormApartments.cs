@@ -58,7 +58,22 @@ namespace LabWork1.Forms
             catch (Exception ex) { MessageBox.Show(ex.Message, "Ошибка при удалении", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         }
 
-        private void LoadList() => dataGridViewData.DataSource = _apartmentRepository.ReadApartments();
+        private void LoadList()
+        {
+            var apartments = _apartmentRepository.ReadApartments();
+
+            var result = apartments.Select(a => new
+            {
+                a.Id,
+                a.Address,
+                a.Area,
+                a.Price,
+                a.Renovation,
+                Deals = string.Join(", ", a.Deals.Select(d => d.Id))
+            }).ToList();
+
+            dataGridViewData.DataSource = result;
+        }
 
         private bool TryGetIdentifierFromSelectedRow(out int id)
         {

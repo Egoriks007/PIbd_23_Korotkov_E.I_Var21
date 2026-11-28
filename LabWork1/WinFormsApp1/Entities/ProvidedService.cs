@@ -1,19 +1,40 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LabWork1.Entities
 {
     public class ProvidedService
     {
-        public int Id { get; private set; }
-        public int DealId { get; private set; }
-        public int ServiceId { get; private set; }
-        public int Quantity { get; private set; }
+        [Key]
+        public int Id { get; internal set; }
 
-        public static ProvidedService CreateElement(int id, int dealId, int serviceId, int quantity)
+        [Required]
+        public int DealId { get; internal set; }
+
+        [Required]
+        public int ServiceId { get; internal set; }
+
+        [Required]
+        public int Quantity { get; internal set; }
+
+        [Required]
+        [ForeignKey(nameof(DealId))]
+        public Deal Deal { get; set; } = null!;
+
+        [Required]
+        [ForeignKey(nameof(ServiceId))]
+        public Service Service { get; set; } = null!;
+
+        public ProvidedService()
+        {
+        }
+
+        public static ProvidedService CreateElement(
+            int id,
+            int dealId,
+            int serviceId,
+            int quantity)
         {
             return new ProvidedService
             {

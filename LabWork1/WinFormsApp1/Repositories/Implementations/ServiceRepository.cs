@@ -1,23 +1,25 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
+using Microsoft.Extensions.Logging;
+using LabWork1.Data;
 using LabWork1.Entities;
-using LabWork1.Repositories;
 
 namespace LabWork1.Repositories.Implementations
 {
-    internal class ServiceRepository : IServiceRepository
+    internal class ServiceRepository : BaseRepository<Service>, IServiceRepository
     {
-        public void CreateService(Service service) { }
-        public void DeleteService(int id) { }
+        public ServiceRepository(
+            AppDbContext context, ILogger<ServiceRepository> logger): base(context, logger)
+        {
+        }
 
-        public Service ReadServiceById(int id) =>
-            Service.CreateEntity(0, string.Empty, 0);
+        public IEnumerable<Service> ReadServices() => ReadAll();
 
-        public IEnumerable<Service> ReadServices() => new List<Service>();
+        public Service ReadServiceById(int id) => ReadById(id)!;
 
-        public void UpdateService(Service service) { }
+        public void CreateService(Service service) => Create(service);
+
+        public void UpdateService(Service service) => Update(service);
+
+        public void DeleteService(int id) => Delete(id);
     }
 }

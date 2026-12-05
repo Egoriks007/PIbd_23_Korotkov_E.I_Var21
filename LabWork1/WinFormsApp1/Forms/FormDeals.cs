@@ -54,14 +54,15 @@ namespace LabWork1.Forms
             var result = deals.Select(d => new
             {
                 Id = d.Id,
+                Дата = d.DealDate.ToString("dd.MM.yyyy"),
                 Клиент = d.Client != null ? d.Client.FullName : "",
                 Квартира = d.Apartment != null ? d.Apartment.Address : "",
                 Сумма = d.TotalAmount,
                 Услуги = string.Join(", ",
-                    d.ProvidedServices.Select(ps =>
-                        ps.Service != null
-                            ? ps.Service.Name + " x " + ps.Quantity
-                            : "Услуга не найдена"))
+        d.ProvidedServices.Select(ps =>
+            ps.Service != null
+                ? ps.Service.Name + " x " + ps.Quantity
+                : "Услуга не найдена"))
             }).ToList();
 
             dataGridViewData.DataSource = result;

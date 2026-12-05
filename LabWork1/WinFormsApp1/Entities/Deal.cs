@@ -38,10 +38,11 @@ namespace LabWork1.Entities
         }
 
         public static Deal CreateOperation(
-            int id,
-            int clientId,
-            int apartmentId,
-            decimal totalAmount)
+    int id,
+    int clientId,
+    int apartmentId,
+    decimal totalAmount,
+    DateTime dealDate)
         {
             return new Deal
             {
@@ -49,7 +50,12 @@ namespace LabWork1.Entities
                 ClientId = clientId,
                 ApartmentId = apartmentId,
                 TotalAmount = totalAmount,
-                DealDate = DateTime.UtcNow
+
+                // Дату сделки храним как UTC-полночь.
+                // Так календарный день не смещается из-за часового пояса.
+                DealDate = DateTime.SpecifyKind(
+                    dealDate.Date,
+                    DateTimeKind.Utc)
             };
         }
     }

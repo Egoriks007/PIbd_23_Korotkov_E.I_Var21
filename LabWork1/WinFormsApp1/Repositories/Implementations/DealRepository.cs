@@ -37,7 +37,16 @@ namespace LabWork1.Repositories.Implementations
             }
         }
 
-        public Deal ReadDealById(int id) => ReadById(id)!;
+        public Deal ReadDealById(int id)
+        {
+            return _context.Deals
+                .Include(d => d.Client)
+                .Include(d => d.Apartment)
+                .Include(d => d.ProvidedServices)
+                    .ThenInclude(ps => ps.Service)
+                .AsNoTracking()
+                .FirstOrDefault(d => d.Id == id)!;
+        }
 
         public void CreateDeal(Deal deal) => Create(deal);
 

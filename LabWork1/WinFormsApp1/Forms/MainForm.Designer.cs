@@ -1,75 +1,135 @@
-﻿namespace LabWork1
+﻿
+namespace LabWork1
 {
     partial class MainForm
     {
         private System.ComponentModel.IContainer components = null;
+
         private MenuStrip menuStripMain;
+
         private ToolStripMenuItem справочникиToolStripMenuItem;
         private ToolStripMenuItem операцииToolStripMenuItem;
         private ToolStripMenuItem отчетыToolStripMenuItem;
+
         private ToolStripMenuItem клиентыToolStripMenuItem;
         private ToolStripMenuItem квартирыToolStripMenuItem;
         private ToolStripMenuItem услугиToolStripMenuItem;
+
         private ToolStripMenuItem сделкиToolStripMenuItem;
         private ToolStripMenuItem оказанныеУслугиToolStripMenuItem;
 
+        // Новые пункты меню отчётов
+        private ToolStripMenuItem wordReportToolStripMenuItem;
+        private ToolStripMenuItem excelReportToolStripMenuItem;
+        private ToolStripMenuItem pdfReportToolStripMenuItem;
+
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+
             base.Dispose(disposing);
         }
 
         private void InitializeComponent()
         {
-            this.menuStripMain = new MenuStrip();
-            this.справочникиToolStripMenuItem = new ToolStripMenuItem();
-            this.операцииToolStripMenuItem = new ToolStripMenuItem();
-            this.отчетыToolStripMenuItem = new ToolStripMenuItem();
-            this.клиентыToolStripMenuItem = new ToolStripMenuItem();
-            this.квартирыToolStripMenuItem = new ToolStripMenuItem();
-            this.услугиToolStripMenuItem = new ToolStripMenuItem();
-            this.сделкиToolStripMenuItem = new ToolStripMenuItem();
-            this.оказанныеУслугиToolStripMenuItem = new ToolStripMenuItem();
+            menuStripMain = new MenuStrip();
 
-            this.menuStripMain.Items.AddRange(new ToolStripItem[] {
-                this.справочникиToolStripMenuItem,
-                this.операцииToolStripMenuItem,
-                this.отчетыToolStripMenuItem});
-            this.menuStripMain.Location = new Point(0, 0);
-            this.menuStripMain.Size = new Size(800, 24);
+            справочникиToolStripMenuItem = new ToolStripMenuItem();
+            операцииToolStripMenuItem = new ToolStripMenuItem();
+            отчетыToolStripMenuItem = new ToolStripMenuItem();
 
-            this.справочникиToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] {
-                this.клиентыToolStripMenuItem,
-                this.квартирыToolStripMenuItem,
-                this.услугиToolStripMenuItem});
-            this.справочникиToolStripMenuItem.Text = "Справочники";
+            клиентыToolStripMenuItem = new ToolStripMenuItem();
+            квартирыToolStripMenuItem = new ToolStripMenuItem();
+            услугиToolStripMenuItem = new ToolStripMenuItem();
 
-            this.операцииToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] {
-                this.сделкиToolStripMenuItem,
-                this.оказанныеУслугиToolStripMenuItem});
-            this.операцииToolStripMenuItem.Text = "Операции";
+            сделкиToolStripMenuItem = new ToolStripMenuItem();
+            оказанныеУслугиToolStripMenuItem = new ToolStripMenuItem();
 
-            this.отчетыToolStripMenuItem.Text = "Отчеты";
+            wordReportToolStripMenuItem = new ToolStripMenuItem();
+            excelReportToolStripMenuItem = new ToolStripMenuItem();
+            pdfReportToolStripMenuItem = new ToolStripMenuItem();
 
-            this.клиентыToolStripMenuItem.Text = "Клиенты";
-            this.клиентыToolStripMenuItem.Click += new EventHandler(this.ClientsMenuItem_Click);
+            // Главное меню
+            menuStripMain.Items.AddRange(new ToolStripItem[]
+            {
+                справочникиToolStripMenuItem,
+                операцииToolStripMenuItem,
+                отчетыToolStripMenuItem
+            });
 
-            this.квартирыToolStripMenuItem.Text = "Квартиры";
-            this.квартирыToolStripMenuItem.Click += new EventHandler(this.ApartmentsMenuItem_Click);
+            menuStripMain.Location = new Point(0, 0);
+            menuStripMain.Size = new Size(800, 24);
 
-            this.услугиToolStripMenuItem.Text = "Услуги";
-            this.услугиToolStripMenuItem.Click += new EventHandler(this.ServicesMenuItem_Click);
+            // Меню справочников
+            справочникиToolStripMenuItem.DropDownItems.AddRange(
+                new ToolStripItem[]
+                {
+                    клиентыToolStripMenuItem,
+                    квартирыToolStripMenuItem,
+                    услугиToolStripMenuItem
+                });
 
-            this.сделкиToolStripMenuItem.Text = "Сделки";
-            this.сделкиToolStripMenuItem.Click += new EventHandler(this.DealsMenuItem_Click);
+            справочникиToolStripMenuItem.Text = "Справочники";
 
-            this.оказанныеУслугиToolStripMenuItem.Text = "Оказанные услуги";
-            this.оказанныеУслугиToolStripMenuItem.Click += new EventHandler(this.ProvidedServicesMenuItem_Click);
+            // Меню операций
+            операцииToolStripMenuItem.DropDownItems.AddRange(
+                new ToolStripItem[]
+                {
+                    сделкиToolStripMenuItem,
+                    оказанныеУслугиToolStripMenuItem
+                });
 
-            this.Controls.Add(this.menuStripMain);
-            this.MainMenuStrip = this.menuStripMain;
-            this.Text = "Агентство недвижимости";
-            this.Size = new Size(800, 450);
+            операцииToolStripMenuItem.Text = "Операции";
+
+            // Меню отчётов
+            отчетыToolStripMenuItem.DropDownItems.AddRange(
+                new ToolStripItem[]
+                {
+                    wordReportToolStripMenuItem,
+                    excelReportToolStripMenuItem,
+                    pdfReportToolStripMenuItem
+                });
+
+            отчетыToolStripMenuItem.Text = "Отчёты";
+
+            // Пункты справочников
+            клиентыToolStripMenuItem.Text = "Клиенты";
+            клиентыToolStripMenuItem.Click += ClientsMenuItem_Click;
+
+            квартирыToolStripMenuItem.Text = "Квартиры";
+            квартирыToolStripMenuItem.Click += ApartmentsMenuItem_Click;
+
+            услугиToolStripMenuItem.Text = "Услуги";
+            услугиToolStripMenuItem.Click += ServicesMenuItem_Click;
+
+            // Пункты операций
+            сделкиToolStripMenuItem.Text = "Сделки";
+            сделкиToolStripMenuItem.Click += DealsMenuItem_Click;
+
+            оказанныеУслугиToolStripMenuItem.Text = "Оказанные услуги";
+            оказанныеУслугиToolStripMenuItem.Click += ProvidedServicesMenuItem_Click;
+
+            // Пункты отчётов
+            wordReportToolStripMenuItem.Text = "Отчёт Word";
+            wordReportToolStripMenuItem.Click += WordReportMenuItem_Click;
+
+            excelReportToolStripMenuItem.Text = "Отчёт Excel";
+            excelReportToolStripMenuItem.Click += ExcelReportMenuItem_Click;
+
+            pdfReportToolStripMenuItem.Text = "Отчёт PDF";
+            pdfReportToolStripMenuItem.Click += PdfReportMenuItem_Click;
+
+            // Главное окно
+            Controls.Add(menuStripMain);
+
+            MainMenuStrip = menuStripMain;
+
+            Text = "Агентство недвижимости";
+            StartPosition = FormStartPosition.CenterScreen;
+            Size = new Size(800, 450);
         }
     }
 }

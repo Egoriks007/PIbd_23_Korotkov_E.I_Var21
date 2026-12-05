@@ -1,6 +1,8 @@
-
+using PdfSharp;
+using PdfSharp.Fonts;
 using LabWork1.Data;
 using LabWork1.Forms;
+using LabWork1.Reports;
 using LabWork1.Repositories;
 using LabWork1.Repositories.Implementations;
 using Microsoft.Extensions.Configuration;
@@ -16,41 +18,61 @@ namespace LabWork1
         [STAThread]
         static void Main()
         {
+            PdfSharpLicense.SetAgplLicense();
+            GlobalFontSettings.UseWindowsFontsUnderWindows = true;
             ApplicationConfiguration.Initialize();
 
-            var container = CreateContainer();
+            using var container = CreateContainer();
 
-            Application.Run(container.Resolve<MainForm>());
+            try
+            {
+                Application.Run(container.Resolve<MainForm>());
+            }
+            finally
+            {
+                Log.CloseAndFlush();
+            }
         }
 
         private static IUnityContainer CreateContainer()
         {
             var container = new UnityContainer();
 
-            // Загружаем настройки из appsettings.json
             var configuration = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.json")
+                .AddJsonFile(
+                    "appsettings.json",
+                    optional: false,
+                    reloadOnChange: true)
                 .Build();
 
-            // Создаем Serilog
             Log.Logger = new LoggerConfiguration()
                 .ReadFrom.Configuration(configuration)
                 .CreateLogger();
 
-            // Создаем фабрику логгеров
             var loggerFactory = LoggerFactory.Create(builder =>
             {
                 builder.AddSerilog(Log.Logger);
             });
 
-            container.RegisterInstance<ILoggerFactory>(loggerFactory);
+            container.RegisterInstance<ILoggerFactory>(
+                loggerFactory);
 
-            // Регистрируем контекст базы данных
-            container.RegisterType<AppDbContext>(
-                new TransientLifetimeManager());
+            // Контекст базы данных
+            container.RegisterType<AppDbContext>(new TransientLifetimeManager());
 
-            // Регистрируем логгеры репозиториев
+            // Репозитории
+            container.RegisterType<IClientRepository,ClientRepository>(new TransientLifetimeManager());
+
+            container.RegisterType<IApartmentRepository,ApartmentRepository>(new TransientLifetimeManager());
+
+            container.RegisterType<IServiceRepository,ServiceRepository>(new TransientLifetimeManager());
+
+            container.RegisterType<IDealRepository,DealRepository>(new TransientLifetimeManager());
+
+            container.RegisterType<IProvidedServiceRepository,ProvidedServiceRepository>(new TransientLifetimeManager());
+
+            // Логгеры репозиториев
             container.RegisterFactory<ILogger<ClientRepository>>(c => loggerFactory.CreateLogger<ClientRepository>());
 
             container.RegisterFactory<ILogger<ApartmentRepository>>(c => loggerFactory.CreateLogger<ApartmentRepository>());
@@ -61,18 +83,38 @@ namespace LabWork1
 
             container.RegisterFactory<ILogger<ProvidedServiceRepository>>(c => loggerFactory.CreateLogger<ProvidedServiceRepository>());
 
-            // Регистрируем репозитории
-            container.RegisterType<IClientRepository, ClientRepository>(new TransientLifetimeManager());
+            // Логгеры отчетов
+            container.RegisterFactory<ILogger<DirectoryReport>>(c => loggerFactory.CreateLogger<DirectoryReport>());
 
-            container.RegisterType<IApartmentRepository, ApartmentRepository>(new TransientLifetimeManager());
+            container.RegisterFactory<ILogger<DealExcelReport>>(c => loggerFactory.CreateLogger<DealExcelReport>());
 
-            container.RegisterType<IServiceRepository, ServiceRepository>(new TransientLifetimeManager());
+            container.RegisterFactory<ILogger<DealPdfReport>>(c => loggerFactory.CreateLogger<DealPdfReport>());
 
-            container.RegisterType<IDealRepository, DealRepository>(new TransientLifetimeManager());
+            // Логгеры форм
+            container.RegisterFactory<ILogger<FormDirectoryReport>>(c => loggerFactory.CreateLogger<FormDirectoryReport>());
 
-            container.RegisterType<IProvidedServiceRepository, ProvidedServiceRepository>(new TransientLifetimeManager());
+            container.RegisterFactory<ILogger<FormDealExcelReport>>(c => loggerFactory.CreateLogger<FormDealExcelReport>());
 
-            // Регистрируем Unity-контейнер
+            container.RegisterFactory<ILogger<FormDealPdfReport>>(c => loggerFactory.CreateLogger<FormDealPdfReport>());
+
+            // Построители документов
+            container.RegisterType<LabWork1.Builders.WordBuilder>();
+            container.RegisterType<LabWork1.Builders.ExcelBuilder>();
+            container.RegisterType<LabWork1.Builders.PdfBuilder>();
+
+            // Классы отчетов
+            container.RegisterType<DirectoryReport>();
+            container.RegisterType<DealExcelReport>();
+            container.RegisterType<DealPdfReport>();
+
+            // Формы отчетов
+            container.RegisterType<FormDirectoryReport>();
+            container.RegisterType<FormDealExcelReport>();
+            container.RegisterType<FormDealPdfReport>();
+
+            // Главное окно
+            container.RegisterType<MainForm>();
+
             container.RegisterInstance<IUnityContainer>(container);
 
             return container;
